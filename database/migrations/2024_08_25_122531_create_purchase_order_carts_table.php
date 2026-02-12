@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->uuid('supplier_id')->nullable();
             $table->uuid('product_id')->nullable();
+            $table->string('code')->nullable();
             $table->string('name_product')->nullable();
             $table->string('size')->nullable();
             $table->uuid('category_id')->nullable();

@@ -25,6 +25,8 @@ class PurchaseOrder extends Model
         'due_date',
         'status',
         'store_id',
+        'paid',
+        'remaining',
         'payment_method',
         'user_id'
     ];

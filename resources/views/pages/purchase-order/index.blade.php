@@ -8,7 +8,7 @@
 @endpush
 @section('content')
     @include('component.partial.alert')
-    @include('component.modal.list-product')
+    {{-- @include('component.modal.list-product') --}}
     {{-- @include('component.modal.edit-keranjang') --}}
     {{-- @include('component.modal.request-diskon') --}}
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
@@ -54,6 +54,21 @@
                                         <input type="text" class="form-control" name="supplier_address" />
                                     </div>
                                 </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Cabang Store</label>
+                                        <input type="text" class="form-control" id="store_name" name="store_name"
+                                            autocomplete="off" required />
+                                        <input type="hidden" class="form-control" name="store_id" />
+                                        <div class="col-md-12" style="position: relative; width: 100%;">
+                                            <ul id="store-list" class="dropdown-menu"
+                                                style="display:none; position: absolute; z-index: 1000;width: 100%;">
+                                                <!-- Pilihan dari AJAX akan ditampilkan di sini -->
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
                                 <div class="col-md-12">
                                     <hr class="divider" />
                                     <div class="text-right">
@@ -82,8 +97,8 @@
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label>Nama Produk</label>
-                                        <input type="text" class="form-control" id="product_name" name="product_name"
+                                        <label>Code Produk</label>
+                                        <input type="text" class="form-control" id="product_code" name="product_code"
                                             autocomplete="off" />
                                         <input type="hidden" class="form-control" name="product_id" />
                                         <div class="col-md-12" style="position: relative; width: 100%;">
@@ -92,6 +107,12 @@
                                                 <!-- Pilihan dari AJAX akan ditampilkan di sini -->
                                             </ul>
                                         </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Nama Produk</label>
+                                        <input type="text" class="form-control" id="name_product" name="name_product" />
                                     </div>
                                 </div>
                                 <div class="col-md-4">
@@ -232,6 +253,17 @@
                                     </select>
                                 </div>
                                 <div id="tmp-due-date" style="display: none;" class="mt-2">
+                                    <label>Pilih Jatuh Tempo</label>
+                                    <select class="form-control" id="select_due_date" name="select_due_date">
+                                        <option value="15">15 Hari</option>
+                                        <option value="30">30 Hari</option>
+                                        <option value="45">45 Hari</option>
+                                        <option value="60">60 Hari</option>
+                                        <option value="90">90 Hari</option>
+                                        <option value="Lainnya">Lainnya</option>
+                                    </select>
+                                </div>
+                                <div id="tmp-due-date2" style="display: none;" class="mt-2">
                                     <label>Jatuh Tempo</label>
                                     <input type="date" class="form-control" name="due_date" />
                                 </div>
@@ -277,7 +309,7 @@
                         success: function(res) {
                             var supplierList = $("#supplier-list");
                             supplierList.empty().hide(); // Kosongkan dan sembunyikan dropdown
-
+                            console.log(res);
                             if (res.data.length > 0) {
                                 // Iterasi data dan buat item dropdown
                                 res.data.forEach(function(supplier) {
@@ -286,10 +318,14 @@
                                         supplier.id +
                                         '" data-phone="' + supplier.phone +
                                         '" data-address="' + supplier.address +
+                                        '" data-storename="' + (supplier.store ?
+                                            supplier.store.name : '') +
+                                        '" data-storeid="' + supplier.store_id +
                                         '"><li class="fa fa-circle fa-xs mr-2"></li>' +
                                         supplier.name +
                                         '</a>');
                                 });
+
                                 supplierList.show(); // Tampilkan dropdown
                             }
                         },
@@ -313,32 +349,89 @@
                 var selectedSupplierId = $(this).data('id');
                 var selectedSupplierPhone = $(this).data('phone');
                 var selectedSupplierAddress = $(this).data('address');
+                var selectedStoreName = $(this).data('storename');
+                var selectedStoreId = $(this).data('storeid');
 
                 $('#supplier_name').val(selectedSupplierName); // Isi nilai input dengan nama yang dipilih
                 $('input[name="supplier_id"]').val(selectedSupplierId);
                 $('input[name="supplier_phone"]').val(selectedSupplierPhone);
                 $('input[name="supplier_address"]').val(selectedSupplierAddress);
+                $('input[name="store_name"]').val(selectedStoreName);
+                $('input[name="store_id"]').val(selectedStoreId);
 
                 $('#supplier-list').empty().hide(); // Sembunyikan dropdown setelah memilih
             });
 
-            $("#product_name").on('keyup', function() {
-                var product_name = $(this).val();
+            $("#store_name").on('keyup', function() {
+                var store_name = $(this).val();
 
-                if (product_name.length > 2) {
+                if (store_name.length >= 2) { // Cari saat input lebih dari 2 karakter
+                    $.ajax({
+                        url: "{{ route('cabang.search_store') }}",
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {
+                            store_name: store_name,
+                            _token: '{{ csrf_token() }}'
+                        },
+                        success: function(res) {
+                            var storeList = $("#store-list");
+                            storeList.empty().hide(); // Kosongkan dan sembunyikan dropdown
+
+                            if (res.data.length > 0) {
+                                // Iterasi data dan buat item dropdown
+                                res.data.forEach(function(store) {
+                                    storeList.append(
+                                        '<a class="dropdown-item" href="#" data-id="' +
+                                        store.id +
+                                        '" data-name="' + store.name +
+                                        '"><li class="fa fa-circle fa-xs mr-2"></li>' +
+                                        store.name +
+                                        '</a>');
+                                });
+                                storeList.show(); // Tampilkan dropdown
+                            }
+                        },
+                        error: function() {
+                            console.log("Error fetching supplier data.");
+                        }
+                    });
+                } else {
+                    $("#store-list").empty()
+                        .hide(); // Kosongkan dan sembunyikan dropdown jika input terlalu pendek
+                    $('input[name="store_id"]').val(''); // Kosongkan supplier_id jika input dihapus
+                }
+            });
+
+            $(document).on('click', '#store-list .dropdown-item', function(e) {
+                e.preventDefault();
+                var selectedStoreName = $(this).text();
+                var selectedStoreId = $(this).data('id');
+
+                $('#store_name').val(selectedStoreName); // Isi nilai input dengan nama yang dipilih
+
+                $('input[name="store_id"]').val(selectedStoreId);
+
+                $('#store-list').empty().hide(); // Sembunyikan dropdown setelah memilih
+            });
+
+            $("#product_code").on('keyup', function() {
+                var product_code = $(this).val();
+
+                if (product_code.length > 2) {
                     $.ajax({
                         url: "{{ route('product.search_product') }}",
                         type: 'POST',
                         dataType: 'json',
                         data: {
-                            product_name: product_name,
+                            product_code: product_code,
                             supplier: "{{ request('supplier') }}",
                             _token: '{{ csrf_token() }}'
                         },
                         success: function(res) {
                             var productList = $("#product-list");
                             productList.empty().hide(); // Kosongkan dan sembunyikan dropdown
-
+                            console.log(res);
                             if (res.data.length > 0) {
                                 // Iterasi data dan buat item dropdown
                                 res.data.forEach(function(product) {
@@ -347,13 +440,19 @@
                                         product.id +
                                         '" data-size="' +
                                         product.size +
+                                        '" data-name="' +
+                                        product.name +
                                         '" data-categoryname="' +
-                                        product.category.name +
+                                        (product.category ? product.category.name :
+                                            '') +
                                         '" data-categoryid="' +
-                                        product.category_id +
+                                        (product.category ? product.category.id :
+                                            '') +
                                         '"><li class="fa fa-circle fa-xs mr-2"></li>' +
-                                        product.name + '</a>');
+                                        product.number + ' - ' + product.name +
+                                        '</a>');
                                 });
+
                                 productList.show(); // Tampilkan dropdown
                             }
                         },
@@ -364,6 +463,7 @@
                 } else {
                     $("#product-list").empty().hide();
                     $('input[name="product_id"]').val('');
+                    $('input[name="name_product"]').val('');
                     $('input[name="category_name"]').val('');
                     $('input[name="category_id"]').val('');
                     $('input[name="size"]').val('');
@@ -372,14 +472,16 @@
             $(document).on('click', '#product-list .dropdown-item', function(e) {
                 e.preventDefault();
 
-                var selectedSupplierName = $(this).text();
+                var selectedProductCode = $(this).text();
                 var selectedSupplierId = $(this).data('id');
+                var selectedName = $(this).data('name');
                 var selectedSize = $(this).data('size');
                 var categoryName = $(this).data('categoryname');
                 var categoryId = $(this).data('categoryid');
 
-                $('#product_name').val(selectedSupplierName); // Isi nilai input dengan nama yang dipilih
+                $('#product_code').val(selectedProductCode); // Isi nilai input dengan nama yang dipilih
                 $('input[name="product_id"]').val(selectedSupplierId);
+                $('input[name="name_product"]').val(selectedName);
                 $('input[name="category_name"]').val(categoryName);
                 $('input[name="category_id"]').val(categoryId);
                 $('input[name="size"]').val(selectedSize);
@@ -440,12 +542,24 @@
                 var payment = $(this).val();
                 if (payment === 'cash') {
                     $("#tmp-due-date").hide();
+                    $("#tmp-due-date2").hide();
                     $("#tmp-balance").show();
                 } else {
                     $("#tmp-balance").hide();
                     $("#tmp-due-date").show();
+                    $("#tmp-due-date2").hide();
                 }
             });
+
+            $("#select_due_date").on('change', function() {
+                var selected = $(this).val();
+                if (selected === 'Lainnya') {
+                    $("#tmp-due-date2").show();
+                } else {
+                    $("#tmp-due-date2").hide();
+
+                }
+            })
         });
 
 

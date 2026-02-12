@@ -3,7 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\FlashData;
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Customer;
+use App\Models\Product;
 use App\Models\Store;
+use App\Models\SubProduct;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Throwable;
@@ -13,7 +19,6 @@ class StoreController extends Controller
     public function index()
     {
         $store = Store::get();
-        error_log($store);
         return view('pages.cabang.index', compact('store'));
     }
 
@@ -55,6 +60,17 @@ class StoreController extends Controller
     public function delete(Request $request)
     {
         try {
+            $store = Store::where('id', $request->idStore)->first();
+            $product = Product::where('store_id', $store->id)->get();
+            foreach ($product as $items) {
+                SubProduct::where('product_id', $items->id)->delete();
+                Product::where('id', $items->id)->delete();
+            }
+            Category::where('store_id', $store->id)->delete();
+            Supplier::where('store_id', $store->id)->delete();
+            Brand::where('store_id', $store->id)->delete();
+            Customer::where('store_id', $store->id)->delete();
+
             Store::where('id', $request->idStore)->delete();
             FlashData::success_alert('Berhasil menghapus data');
             return redirect()->route('cabang.index');
@@ -62,5 +78,11 @@ class StoreController extends Controller
             FlashData::danger_alert($th->getMessage());
             return redirect()->route('cabang.index');
         }
+    }
+
+    public function searchStore(Request $request)
+    {
+        $store = Store::where('name', 'LIKE', '%' . $request->store_name . '%')->get();
+        return response()->json(['data' => $store]);
     }
 }

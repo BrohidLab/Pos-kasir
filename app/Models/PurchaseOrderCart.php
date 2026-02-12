@@ -21,6 +21,7 @@ class PurchaseOrderCart extends Model
         'supplier_id',
         'name_product',
         'size',
+        'code',
         'category_id',
         'purchase_price',
         'selling_price',

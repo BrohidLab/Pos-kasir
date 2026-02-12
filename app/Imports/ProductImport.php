@@ -27,7 +27,16 @@ class ProductImport implements ToModel, WithHeadingRow
         $brand = Brand::where('name', $row['brand'])->first();
         $category = Category::where('name', $row['category'])->first();
         $store = Store::where('name', $row['store'])->first();
-        if (!$supplier || $row['supplier'] != '' || $row['supplier'] != null) {
+        
+
+
+        if (!$store) {
+            $store = Store::create([
+                'id' => generateUuid(),
+                'name' => $row['store']
+            ]);
+        }
+        if (!$supplier && $row['supplier'] != '') {
             Supplier::create([
                 'name' => $row['supplier'],
                 'store_id' => $store->id,
@@ -38,13 +47,13 @@ class ProductImport implements ToModel, WithHeadingRow
                 'address' => ''
             ]);
         }
-        if (!$brand || $row['brand'] != '' || $row['brand'] != null) {
+        if (!$brand && $row['brand'] != null) {
             Brand::create([
                 'name' => $row['brand'],
                 'store_id' => $store->id
             ]);
         }
-        if (!$category || $row['category'] != '' || $row['category'] != null) {
+        if (!$category && $row['category'] != null) {
             Brand::create([
                 'name' => $row['category'],
                 'store_id' => $store->id
@@ -52,24 +61,27 @@ class ProductImport implements ToModel, WithHeadingRow
         }
 
         $product =  Product::create([
-            'id' => generateUuid(),
-            'number' => $generateNumber,
-            'name' => $row['name'],
-            'brand_id' => $brand->id ?? null,
-            'category_id' => $category->id ?? null,
-            'supplier_id' => $supplier->id ?? null,
-            'size' => $row['size'],
-            'seri' => $row['seri'],
-            'satuan' => $row['satuan'],
-            'store_id' => $store->id ?? null,
-            'user_id' => $user
-        ]);
+                'id' => generateUuid(),
+                'number' => $row['code'] ?? $generateNumber,
+                'name' => $row['name'] ?? '',
+                'brand_id' => $brand->id ?? null,
+                'category_id' => $category->id ?? null,
+                'supplier_id' => $supplier->id ?? null,
+                'size' => $row['size'] ?? '',
+                'seri' => '',
+                'satuan' => $row['satuan'] ?? '',
+                'store_id' => $store->id ?? null,
+                'user_id' => $user
+            ]);
+            
 
-        return new SubProduct([
-            'product_id' => $product->id,
-            'stock' => $row['stock'],
-            'purchase_price' => $row['purchase_price'],
-            'selling_price' => $row['selling_price'],
-        ]);
+           return SubProduct::create([
+                    'product_id' => $product->id,
+                    'purchase_price' =>  $row['purchase_price'],
+                    'selling_price' => $row['selling_price'],
+                    'stock' => $row['stock'] ?? 0
+                ]);
+            
+        
     }
 }

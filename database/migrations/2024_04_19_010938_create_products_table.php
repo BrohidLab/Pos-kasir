@@ -13,15 +13,15 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('number');
+            $table->string('number')->nullable();
             $table->string('name');
             $table->uuid('supplier_id')->nullable();
             $table->uuid('brand_id')->nullable();
             $table->uuid('category_id')->nullable();
             $table->uuid('store_id')->nullable();
-            $table->string('seri');
-            $table->string('size');
-            $table->string('satuan');
+            $table->string('seri')->nullable();
+            $table->string('size')->nullable();
+            $table->string('satuan')->nullable();
             $table->integer('stock_minimum')->nullable();
             $table->uuid('user_id');
             $table->timestamps();

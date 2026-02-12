@@ -13,6 +13,8 @@ use App\Models\UserStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use PhpParser\Node\Stmt\TryCatch;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -75,15 +77,73 @@ class UserController extends Controller
         }
     }
 
+    public function edit($userId)
+    {
+        $user = User::where('id', $userId)->first();
+        if (!$user) {
+            FlashData::danger_alert('Data User tidak ditemukan');
+            return redirect()->back();
+        }
+        $userStore = UserStore::where('user_id', $user->id)->first();
+        $userRole = RoleUser::where('user_id', $user->id)->first();
+        $roles = Role::all();
+        $store = Store::all();
+
+
+        return view('pages.users.edit', compact('user', 'roles', 'store',  'userStore', 'userRole'));
+    }
+
+    public function updateUser(Request $request, $idUser)
+    {
+        try {
+            $user = User::where('id', $idUser)->first();
+            if ($request->password != '') {
+                if ($request->password != $request->password_confirmation) {
+                    FlashData::danger_alert('Password & Konfirmasi password tidak sama');
+                    return redirect()->back();
+                }
+                User::where('id', $user->id)->update([
+                    'name' => $request->name,
+                    'username' =>  $request->username,
+                    'password' => bcrypt(request()->password)
+                    
+                ]);
+
+                
+            } else {
+                User::where('id', $user->id)->update([
+                    'name' => $request->name,
+                    'username' =>  $request->username,
+                ]);
+
+                
+            }
+            RoleUser::where('user_id', $user->id)->update([
+                    'role_id' => $request->role_id,
+                ]);
+                UserStore::where('user_id', $user->id)->update([
+                    'store_id' => $request->store_id
+                ]);
+
+            FlashData::success_alert('Berhasil mengubah data user');
+            return redirect()->route('users.index');
+        } catch (\Throwable $th) {
+            FlashData::danger_alert($th->getMessage());
+            return redirect()->back();
+        }
+    }
+
     public function aksesUser($idUser)
     {
         $permissionGroup = Permission::query();
         $permissionGroup->select('group', DB::raw('GROUP_CONCAT(id) as ids'));
-        $permissionGroup->orderBy('id', 'ASC');
+        $permissionGroup->orderBy(DB::raw('MIN(id)'), 'ASC'); // Menggunakan MIN(id) atau MAX(id)
         $permissionGroup->groupBy('group');
         $groups = $permissionGroup->get();
+        $user = User::where('id', $idUser)->first();
 
-        return view('pages.users.hak akses.index', compact('groups'));
+
+        return view('pages.users.hak akses.index', compact('groups', 'user'));
     }
 
     public function savePermission(Request $request)
@@ -107,6 +167,28 @@ class UserController extends Controller
         } catch (\Throwable $th) {
             FlashData::danger_alert($th->getMessage());
             return redirect()->back();
+        }
+    }
+
+    public function delete(Request $request)
+    {
+        try {
+            $user = User::where('id', $request->idUser)->first();
+
+            RoleUser::where('user_id', $user->id)->delete();
+            UserPermission::where('user_id', $user->id)->delete();
+            UserStore::where('user_id', $user->id)->delete();
+            User::where('id', $request->idUser)->delete();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Data berhasil dihapus.'
+            ]);
+        } catch (Throwable $th) {
+            return response()->json([
+                'success' => false,
+                'message' => $th->getMessage()
+            ], 500); // Send error response with 500 status code
         }
     }
 }

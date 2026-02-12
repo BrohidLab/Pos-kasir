@@ -3,9 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\FlashData;
+use App\Models\BalanceStores;
 use App\Models\Cash;
 use App\Models\CashFlow;
+use App\Models\PurchaseOrder;
+use App\Models\SaleDebtPayment;
+use App\Models\Sales;
 use App\Models\Store;
+use App\Models\SubProduct;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -14,66 +19,161 @@ class CashController extends Controller
     public function index()
     {
         $roleUser = userRoleName();
+
+        $storeId = request('store');
+        $start_date = request('start_date');
+        $end_date = request('end_date');
+
         $store = Store::all();
-        if ($roleUser === 'Super Admin') {
-            $cashIn = Cash::with('store', 'user')
-                ->where('type_cash', 1)
-                ->get();
+        $cashIn = [];
+        $saleCount = 0;
+        $totalPiutang = 0;
+        $totalPiutangPaid = 0;
+        $totalOrderTempo = 0;
+        $totalOrderCash = 0;
+        $totalOrderPaidTempo = 0;
+        $totalOrderRemainingTempo = 0;
+        $countIn = 0;
+        $cashModal = [];
+        $countModal = 0;
+        $cashOperasional = [];
+        $countOperasional = 0;
+        $balanceStore = [];
+        $totalAssets = 0;
+        $nominalProduct = 0;
+
+        if ($storeId) {
+            if ($roleUser === 'Super Admin') {
+                $cashIn = Cash::with('store', 'user')
+                    ->where('type_cash', 1)
+                    ->where('store_id', $storeId)
+                    ->whereBetween('tgl', [$start_date, $end_date])
+                    ->get();
+            } else {
+                $userStore = userStore();
+                $stores = Store::where('name', $userStore)->first();
+                $cashIn = Cash::with('store', 'user')
+                    ->where('type_cash', 1)
+                    ->where('store_id', $stores->id)
+                    ->whereBetween('tgl', [$start_date, $end_date])
+                    ->get();
+                $storeId = $stores->id;
+            }
+
+
+            $saleCount = Sales::where('payment_method', 1)
+                ->where('store_id', $storeId)
+                ->whereBetween('created_at', [$start_date, $end_date])
+                ->sum('grand_total');
+            $totalPiutang = SaleDebtPayment::join('sales', 'sales.id', '=', 'sale_debt_payments.sale_id')
+                ->where('sale_debt_payments.status', 1)
+                ->where('sales.store_id', $storeId)
+                ->whereBetween('sale_debt_payments.created_at', [$start_date, $end_date])
+                ->sum('remaining');
+            $totalPiutangPaid = SaleDebtPayment::join('sales', 'sales.id', '=', 'sale_debt_payments.sale_id')
+                ->where('sales.store_id', $storeId)
+                ->whereBetween('sale_debt_payments.created_at', [$start_date, $end_date])
+                ->sum('paid');
+            $totalOrderCash = PurchaseOrder::where('payment_method', 'cash')
+                ->where('store_id', $storeId)
+                ->whereBetween('created_at', [$start_date, $end_date])
+                ->sum('grand_total');
+            $totalOrderTempo = PurchaseOrder::where('payment_method', 'tempo')
+                ->where('store_id', $storeId)
+                ->whereBetween('created_at', [$start_date, $end_date])
+                ->sum('grand_total');
+            $totalOrderRemainingTempo = PurchaseOrder::where('payment_method', 'tempo')
+                ->where('store_id', $storeId)
+                ->whereBetween('created_at', [$start_date, $end_date])
+                ->sum('remaining');
+            $totalOrderPaidTempo = PurchaseOrder::where('payment_method', 'tempo')
+                ->where('store_id', $storeId)
+                ->whereBetween('created_at', [$start_date, $end_date])
+                ->sum('paid');
             $countIn = Cash::with('store', 'user')
                 ->where('type_cash', 1)
+                ->where('store_id', $storeId)
+                ->whereBetween('tgl', [$start_date, $end_date])
                 ->sum('amount');
             $cashModal = Cash::with('store', 'user')
                 ->where('type_cash', 2)
+                ->where('store_id', $storeId)
                 ->where('type_cash_out', 1)
+                ->whereBetween('tgl', [$start_date, $end_date])
                 ->get();
             $countModal = Cash::with('store', 'user')
                 ->where('type_cash', 2)
                 ->where('type_cash_out', 1)
+                ->where('store_id', $storeId)
+                ->whereBetween('tgl', [$start_date, $end_date])
                 ->sum('amount');
             $cashOperasional = Cash::with('store', 'user')
                 ->where('type_cash', 2)
                 ->where('type_cash_out', 2)
+                ->where('store_id', $storeId)
+                ->whereBetween('tgl', [$start_date, $end_date])
                 ->get();
             $countOperasional = Cash::with('store', 'user')
                 ->where('type_cash', 2)
                 ->where('type_cash_out', 2)
+                ->where('store_id', $storeId)
+                ->whereBetween('tgl', [$start_date, $end_date])
                 ->sum('amount');
-        } else {
-            $storeName = userStore();
-            $store = Store::where('name', $storeName)->first();
-            $cashIn = Cash::with('store', 'user')
-                ->where('store_id', $store->id)
-                ->where('type_cash', 1)
-                ->get();
-            $countIn = Cash::with('store', 'user')
-                ->where('store_id', $store->id)
-                ->where('type_cash', 1)
-                ->sum('amount');
-            $cashModal = Cash::with('store', 'user')
-                ->where('store_id', $store->id)
-                ->where('type_cash', 2)
-                ->where('type_cash_out', 1)
+            $balanceStore = BalanceStores::where('store_id', $storeId)->first();
+
+            //total assets penjabaran
+            //===========================//
+            $product = SubProduct::join('products', 'products.id', '=', 'sub_products.product_id')
+                ->where('products.store_id', $storeId)
                 ->get();
 
-            $countModal = Cash::with('store', 'user')
-                ->where('store_id', $store->id)
-                ->where('type_cash', 2)
-                ->where('type_cash_out', 1)
-                ->sum('amount');
-            $cashOperasional = Cash::with('store', 'user')
-                ->where('store_id', $store->id)
-                ->where('type_cash', 2)
-                ->where('type_cash_out', 2)
-                ->get();
-            $countOperasional = Cash::with('store', 'user')
-                ->where('store_id', $store->id)
-                ->where('type_cash', 2)
-                ->where('type_cash_out', 2)
-                ->sum('amount');
+            $nominalProduct = 0;
+
+            foreach ($product as $items) {
+                $nominalProduct += $items->selling_price * $items->stock;
+            }
+
+
+            //rumus asset adalah total nominal barang + nominal piutang customer + balance store - hutang
+            $totalAssets = $nominalProduct  + $balanceStore->grand_total - $totalOrderRemainingTempo;
         }
 
+        // } else {
+        //     $storeName = userStore();
+        //     $store = Store::where('name', $storeName)->first();
+        //     $cashIn = Cash::with('store', 'user')
+        //         ->where('store_id', $store->id)
+        //         ->where('type_cash', 1)
+        //         ->get();
+        //     $countIn = Cash::with('store', 'user')
+        //         ->where('store_id', $store->id)
+        //         ->where('type_cash', 1)
+        //         ->sum('amount');
+        //     $cashModal = Cash::with('store', 'user')
+        //         ->where('store_id', $store->id)
+        //         ->where('type_cash', 2)
+        //         ->where('type_cash_out', 1)
+        //         ->get();
 
-        return view('pages.cash.index', compact('cashIn', 'cashModal', 'cashOperasional', 'countModal', 'countOperasional', 'countIn', 'store'));
+        //     $countModal = Cash::with('store', 'user')
+        //         ->where('store_id', $store->id)
+        //         ->where('type_cash', 2)
+        //         ->where('type_cash_out', 1)
+        //         ->sum('amount');
+        //     $cashOperasional = Cash::with('store', 'user')
+        //         ->where('store_id', $store->id)
+        //         ->where('type_cash', 2)
+        //         ->where('type_cash_out', 2)
+        //         ->get();
+        //     $countOperasional = Cash::with('store', 'user')
+        //         ->where('store_id', $store->id)
+        //         ->where('type_cash', 2)
+        //         ->where('type_cash_out', 2)
+        //         ->sum('amount');
+        // }
+
+
+        return view('pages.cash.index', compact('cashIn', 'cashModal', 'cashOperasional', 'countModal', 'countOperasional', 'countIn', 'store', 'saleCount', 'totalPiutang', 'totalOrderCash', 'totalOrderTempo', 'totalPiutangPaid', 'totalOrderPaidTempo', 'totalOrderRemainingTempo', 'balanceStore', 'totalAssets', 'nominalProduct'));
     }
 
     public function create()

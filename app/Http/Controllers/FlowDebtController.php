@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\FlashData;
 use App\Models\FlowDebt;
 use App\Models\FlowDetbPaymentHistory;
+use App\Models\Store;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,7 @@ class FlowDebtController extends Controller
 {
     public function index()
     {
-        $flowDebt = FlowDebt::with('supplier')->get();
+        $flowDebt = FlowDebt::with('supplier')->where('status', 'Belum Lunas')->get();
         $paidDebt = 0;
         $remainingDebt = 0;
         $total = 0;
@@ -34,7 +35,7 @@ class FlowDebtController extends Controller
 
     public function searchSupplier(Request $request)
     {
-        $supplier = Supplier::where('name', 'LIKE', '%' . $request->supplier_name . '%')->get();
+        $supplier = Supplier::with('store')->where('name', 'LIKE', '%' . $request->supplier_name . '%')->get();
         return response()->json(['data' => $supplier]);
     }
 
@@ -42,6 +43,7 @@ class FlowDebtController extends Controller
     {
         try {
             $flow = null;
+            $stores = Store::first();
             if (!$request->input('supplier_id')) {
                 $supplier = Supplier::create([
                     'id' => generateUuid(),
@@ -50,7 +52,7 @@ class FlowDebtController extends Controller
                     'address' => $request->supplier_address,
                     'sales_name' => '',
                     'sales_phone' => '',
-                    'store_id' => ''
+                    'store_id' => $stores->id
                 ]);
 
                 $flow = FlowDebt::create([
@@ -62,11 +64,13 @@ class FlowDebtController extends Controller
                     'payment_method' => $request->payment_method,
                     'due_date' => $request->due_date,
                     'tanggal' => $request->tanggal,
+                    'store_id' => $supplier->store_id ?? $stores->id,
                     'remaining_debt' => $request->payment_method === '1' ? 0 : $request->amount,
                     'status' => $request->payment_method === '1' ? 'Lunas' : 'Belum Lunas',
 
                 ]);
             } else {
+                $supplier = Supplier::where('id', $request->supplier_id)->first();
                 $flow = FlowDebt::create([
                     'id' => generateUuid(),
                     'number' => 'FDT' . date('YmdHis'),
@@ -76,6 +80,7 @@ class FlowDebtController extends Controller
                     'payment_method' => $request->payment_method,
                     'due_date' => $request->due_date,
                     'tanggal' => $request->tanggal,
+                    'store_id' => $supplier->store_id ?? $stores->id,
                     'remaining_debt' => $request->payment_method === '1' ? 0 : $request->amount,
                     'paid_debt' => $request->payment_method === '1' ?  $request->amount : 0,
                     'status' => $request->payment_method === '1' ? 'Lunas' : 'Belum Lunas',
@@ -90,7 +95,6 @@ class FlowDebtController extends Controller
                     'payment_method' => $flow->payment_method,
                     'amount' => $request->amount,
                     'paid_debt' => $request->amount,
-
                 ]);
             }
 

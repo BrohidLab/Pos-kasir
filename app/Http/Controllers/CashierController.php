@@ -31,14 +31,15 @@ class CashierController extends Controller
             return redirect()->route('dashboard');
         }
         if ($roleuser === 'Super Admin') {
-            $product = SubProduct::with('product')->get();
+            $product = SubProduct::join('products', 'products.id', '=', 'sub_products.product_id')->select('sub_products.*')->get();
 
             $customer = Customer::all();
         } else {
             $userStore = userStore();
             $stores = Store::where('name', $userStore)->first();
             $customer = Customer::where('store_id', $stores->id)->get();
-            $product = Product::with('store', 'supplier', 'brand', 'category')->where('store_id', $stores->id)->get();
+            $product = SubProduct::join('products', 'products.id', '=', 'sub_products.product_id')->select('sub_products.*')->where('products.store_id',$stores->id)->get();
+
         }
 
         $diskon = RequestDiskon::where(['sale_id' => null, 'user_id' => auth()->user()->id])->first();
@@ -80,6 +81,7 @@ class CashierController extends Controller
             FlashData::success_alert('Berhasil menambahkan produk kedalam keranjang');
             return redirect()->route('cashier.index');
         } catch (\Throwable $th) {
+            dd($th);
             FlashData::danger_alert($th->getMessage());
             return redirect()->back();
         }
@@ -166,19 +168,21 @@ class CashierController extends Controller
             $balanceStore = BalanceStores::where('store_id', $sale->store_id)->first();
 
 
-            BalanceStoreHistory::create([
-                'balance_store_id' => $balanceStore->id,
-                'amount' => $request->grand_total,
-                'balance_start' => $balanceStore->grand_total,
-                'balance_end' => $balanceStore->grand_total + $request->grand_total,
-                'type' => 4,
-                'tgl' => date('Ymd'),
-                'description' => 'Penjualan pada transaksi ' . $sale->number,
-            ]);
-            BalanceStores::where('id', $balanceStore->id)->update([
-                'amount_in_cashier' => $balanceStore->amount_in_cashier + $request->grand_total,
-                'grand_total' => $balanceStore->grand_total + $request->grand_total
-            ]);
+            if ($sale->payment_method == 1 || $sale->payment_method == 2) {
+                BalanceStoreHistory::create([
+                    'balance_store_id' => $balanceStore->id,
+                    'amount' => $request->grand_total,
+                    'balance_start' => $balanceStore->grand_total,
+                    'balance_end' => $balanceStore->grand_total + $request->grand_total,
+                    'type' => 4,
+                    'tgl' => date('Ymd'),
+                    'description' => 'Penjualan pada transaksi ' . $sale->number,
+                ]);
+                BalanceStores::where('id', $balanceStore->id)->update([
+                    'amount_in_cashier' => $balanceStore->amount_in_cashier + $request->grand_total,
+                    'grand_total' => $balanceStore->grand_total + $request->grand_total
+                ]);
+            }
 
             Cart::where('user_id', auth()->user()->id)->delete();
 
@@ -189,5 +193,12 @@ class CashierController extends Controller
             DB::rollBack();
             return redirect()->back();
         }
+    }
+
+    public function searchCustomer(Request $request)
+    {
+        $customer = Customer::where('name', 'LIKE', '%' . $request->customer_name . '%')->get();
+
+        return response()->json(['data' => $customer]);
     }
 }

@@ -19,6 +19,8 @@ return new class extends Migration
             $table->integer('grand_total')->nullable();
             $table->date('due_date')->nullable();
             $table->string('payment_method')->nullable();
+            $table->integer('paid')->default(0);
+            $table->integer('remaining')->default(0);
             $table->integer('status')->default(1);
             $table->uuid('user_id')->nullable();
             $table->timestamps();

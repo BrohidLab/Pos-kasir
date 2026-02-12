@@ -50,6 +50,7 @@ Route::group(['middleware' => ['auth']], static function () {
         Route::get('edit/{idStore}', [StoreController::class, 'edit'])->name('edit_store');
         Route::put('update-store/{idStore}', [StoreController::class, 'update'])->name('update_store');
         Route::get('delete-store', [StoreController::class, 'delete'])->name('delete_store');
+        Route::post('/search-store', [StoreController::class, 'searchStore'])->name('search_store');
     });
 
     // route brand
@@ -123,7 +124,7 @@ Route::group(['middleware' => ['auth']], static function () {
         Route::put('edit-qtycart', [CashierController::class, 'editQty'])->name('edit_qty_cart');
         Route::get('delete-cart', [CashierController::class, 'deleteCart'])->name('delete_cart');
         Route::post('transaction-cashier', [CashierController::class, 'storeSale'])->name('transaction_cashier');
-
+        Route::post('search-customer', [CashierController::class, 'searchCustomer'])->name('customer_search');
         //route sale info
         Route::get('info/{idSale}', [SaleInfoController::class, 'index'])->name('sale_info');
         Route::get('info/receip-f/{idSale}', [SaleInfoController::class, 'receipF'])->name('sale_info_receipf');
@@ -154,6 +155,8 @@ Route::group(['middleware' => ['auth']], static function () {
     Route::prefix('roles')->name('roles.')->group(function () {
         Route::get('/', [RoleController::class, 'index'])->name('index');
         Route::get('create', [RoleController::class, 'create'])->name('create_roles');
+        Route::get('/edit-role/{idRole}', [RoleController::class, 'edit'])->name('edit_roles');
+        Route::put('/update-role/{idRole}', [RoleController::class, 'prosesEdit'])->name('update_roles');
         Route::post('store', [RoleController::class, 'store'])->name('store_roles');
     });
 
@@ -194,10 +197,13 @@ Route::group(['middleware' => ['auth']], static function () {
 
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/edit-user/{idUser}', [UserController::class, 'edit'])->name('edit_user');
+        Route::PUT('/update-user/{idUser}', [UserController::class, 'updateUser'])->name('update_user');
         Route::get('create', [UserController::class, 'create'])->name('create_users');
         Route::post('store', [UserController::class, 'store'])->name('store_users');
         Route::get('akses-user/{idUser}', [UserController::class, 'aksesUser'])->name('akses_user');
         Route::post('save-permission', [UserController::class, 'savePermission'])->name('save_permission');
+        Route::delete('delete-users', [UserController::class, 'delete'])->name('user_delete');
     });
 
     Route::prefix('purchase')->name('purchase.')->group(function () {

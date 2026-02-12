@@ -21,25 +21,29 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="name">Nama</label>
-                                    <input class="form-control" value="{{ $product->name }}" name="name" required />
+                                    <input class="form-control" value="{{ $product->product->name }}" name="name"
+                                        required />
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="size">Ukuran</label>
-                                    <input class="form-control" value="{{ $product->size }}" name="size" required />
+                                    <input class="form-control" value="{{ $product->product->size }}" name="size"
+                                        required />
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="seri">Seri</label>
-                                    <input class="form-control" value="{{ $product->seri }}" name="seri" required />
+                                    <input class="form-control" value="{{ $product->product->seri }}" name="seri"
+                                        required />
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="satuan">Satuan</label>
-                                    <input class="form-control" value="{{ $product->satuan }}" name="satuan" required />
+                                    <input class="form-control" value="{{ $product->product->satuan }}" name="satuan"
+                                        required />
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -49,7 +53,7 @@
                                         <option value="" disabled selected>Pilih Supplier</option>
                                         @foreach ($supplier as $item)
                                             <option value="{{ $item->id }}"
-                                                {{ $product->supplier_id == $item->id ? 'selected' : '' }}>
+                                                {{ $product->product->supplier_id == $item->id ? 'selected' : '' }}>
                                                 {{ $item->name }}
                                             </option>
                                         @endforeach
@@ -64,7 +68,7 @@
                                         <option value="">Tidak Ada</option>
                                         @foreach ($brand as $item)
                                             <option value="{{ $item->id }}"
-                                                {{ $product->brand_id == $item->id ? 'selected' : '' }}>
+                                                {{ $product->product->brand_id == $item->id ? 'selected' : '' }}>
                                                 {{ $item->name }}
                                             </option>
                                         @endforeach
@@ -74,11 +78,11 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="category_id">Kategori Produk</label>
-                                    <select name="category_id" id="category_id" class="form-control" required>
+                                    <select name="category_id" id="category_id" class="form-control">
                                         <option value="" disabled selected>Pilih Kategori Produk</option>
                                         @foreach ($category as $item)
                                             <option value="{{ $item->id }}"
-                                                {{ $product->category_id == $item->id ? 'selected' : '' }}>
+                                                {{ $product->product->category_id == $item->id ? 'selected' : '' }}>
                                                 {{ $item->name }}
                                             </option>
                                         @endforeach
@@ -88,11 +92,11 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="store_id">Cabang Store</label>
-                                    <select name="store_id" id="store_id" class="form-control" required>
+                                    <select name="store_id" id="store_id" class="form-control">
                                         <option value="" disabled selected>Pilih Cabang Store</option>
                                         @foreach ($store as $item)
                                             <option value="{{ $item->id }}"
-                                                {{ $product->store_id == $item->id ? 'selected' : '' }}>
+                                                {{ $product->product->store_id == $item->id ? 'selected' : '' }}>
                                                 {{ $item->name }}
                                             </option>
                                         @endforeach
@@ -108,7 +112,8 @@
                             <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="stock_minimum">Stok Minimum</label>
-                                    <input class="form-control" value="{{ $product->stock_minimum }}" name="stock_minimum"
+                                    <input type="number" class="form-control"
+                                        value="{{ $product->product->stock_minimum ?? 0 }}" name="stock_minimum"
                                         required />
                                 </div>
                             </div>

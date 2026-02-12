@@ -41,10 +41,11 @@
                     <div class="col-md-4">
                         <div class="form-group">
                             <label>Cabang Store</label>
-                            <select class="form-control" id="select-store">
+                            <select class="form-control" name="select-store" id="select-store">
                                 <option disabled selected>Pilih Cabang Store</option>
                                 @foreach ($store as $items)
-                                    <option value="{{ $items->id }}">{{ $items->name }}</option>
+                                    <option {{ request('store') === $items->id ? 'selected' : '' }}
+                                        value="{{ $items->id }}">{{ $items->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -59,14 +60,19 @@
         </div>
     </div>
     <div class="row">
+        <div class="col-md-12">
+            <h5>Analytic Penjualan</h5>
+            <hr />
+        </div>
         <div class="col-xl-4 col-md-6 mb-4">
             <div class="card border-left-success shadow h-100 py-2">
                 <div class="card-body">
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold  text-uppercase mb-2">
-                                Total Pemasukan Kas</div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ rupiahFormat($countIn ?? 0) }}</div>
+                                Total Penjualan Cash</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ rupiahFormat($saleCount ?? 0) }}
+                            </div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
@@ -81,7 +87,139 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold  text-uppercase mb-2">
-                                Total Operasional</div>
+                                Total Sisa Piutang</div>
+                            <div class="h5 mb-0 font-weight-bold text-danger">{{ rupiahFormat($totalPiutang ?? 0) }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total (Piutang) Terbayar</div>
+                            <div class="h5 mb-0 font-weight-bold text-success">{{ rupiahFormat($totalPiutangPaid ?? 0) }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <h5>Analytic Pembelian Order</h5>
+            <hr />
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Pembelian Cash</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ rupiahFormat($totalOrderCash ?? 0) }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Pembelian Tempo / Hutang</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ rupiahFormat($totalOrderTempo ?? 0) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Sisa Tempo / Hutang</div>
+                            <div class="h5 mb-0 font-weight-bold text-danger">
+                                {{ rupiahFormat($totalOrderRemainingTempo ?? 0) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Tempo / Hutang Terbayar</div>
+                            <div class="h5 mb-0 font-weight-bold text-success">
+                                {{ rupiahFormat($totalOrderPaidTempo ?? 0) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <h5>Analytic Kas Masuk & Keluar</h5>
+            <hr />
+        </div>
+
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Kas Masuk</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ rupiahFormat($countIn + $saleCount ?? 0) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Pengeluaran Operasional</div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">{{ rupiahFormat($countOperasional ?? 0) }}
                             </div>
                         </div>
@@ -98,9 +236,68 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold  text-uppercase mb-2">
-                                Total Modal</div>
+                                Total Pengeluaran Modal</div>
                             <div class="h5 mb-0 font-weight-bold ">
-                                {{ rupiahFormat($countModal ?? 0) }}</div>
+                                {{ rupiahFormat($countModal + $totalOrderTempo + $totalOrderCash ?? 0) }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <h5>Analytic Kekayaan / Asset</h5>
+            <hr />
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Nominal Barang / Product</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ rupiahFormat($nominalProduct ?? 0) }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Balance Store</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ rupiahFormat($balanceStore->grand_total ?? 0) }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold  text-uppercase mb-2">
+                                Total Asset Yang Dimiliki</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ rupiahFormat($totalAssets ?? 0) }}
+                            </div>
                         </div>
                         <div class="col-auto">
                             <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
@@ -261,41 +458,7 @@
             $("#select-store").select2();
             $("#dataTable-cash-modal").DataTable();
             $("#dataTable-cash-operasional").DataTable();
-            $('.btnDelete').on('click', function() {
-                var itemId = $(this).data('item-id');
-                Swal.fire({
-                    icon: 'question',
-                    title: "Apakah anda akan menghapus data ini?",
-                    showCancelButton: true,
-                    confirmButtonText: "Ya",
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: "{{ route('cash.delete_cash') }}",
-                            type: 'GET',
-                            data: {
-                                idCash: itemId
-                            },
-                            success: function(response) {
-                                Swal.fire({
-                                    title: "Deleted!",
-                                    text: response.message,
-                                    icon: "success"
-                                }).then(() => {
-                                    window.location.reload();
-                                });
-                            },
-                            error: function(xhr) {
-                                Swal.fire({
-                                    title: "Failed!",
-                                    text: xhr.responseJSON.message,
-                                    icon: "error"
-                                });
-                            }
-                        });
-                    }
-                });
-            });
+
 
             $("#btnFilter").on('click', function() {
                 const start_date = $("#start_date").val();
@@ -307,12 +470,10 @@
                         text: 'Masukkan tanggal mulai dan tanggal akhir',
                         type: 'warning'
                     })
-                } else if (store != '') {
-                    window.location.href = '{{ route('cash.index') }}' + '?start_date=' +
-                        start_date + "&end_date=" + end_date + '&store=' + store;
                 } else {
                     window.location.href = '{{ route('cash.index') }}' + '?start_date=' +
-                        start_date + "&end_date=" + end_date;
+                        start_date + "&end_date=" + end_date + '&store=' + store;
+
                 }
             })
         });

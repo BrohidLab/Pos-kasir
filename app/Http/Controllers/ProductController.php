@@ -20,11 +20,11 @@ class ProductController extends Controller
     {
         $roleuser = userRoleName();
         if ($roleuser === 'Super Admin') {
-            $product = SubProduct::with('product')->get();
+            $product = SubProduct::join('products', 'products.id', '=', 'sub_products.product_id')->select('sub_products.*')->get();
         } else {
             $userStore = userStore();
             $stores = Store::where('name', $userStore)->first();
-            $product = SubProduct::with('product')->where('store_id', $stores->id)->get();
+            $product = SubProduct::join('products', 'products.id', '=', 'sub_products.product_id')->where('store_id', $stores->id)->select('sub_products.*')->get();
         }
 
         return view('pages.product.index', compact('product'));
@@ -82,8 +82,8 @@ class ProductController extends Controller
 
     public function show($idProduct)
     {
-        $product = Product::where('id', $idProduct)->first();
-
+        $product = SubProduct::join('products', 'products.id', '=', 'sub_products.product_id')->where('sub_products.id', $idProduct)->select('sub_products.*')->first();
+        //  dd($product);
         $roleuser = userRoleName();
         if ($roleuser === 'Super Admin') {
             $supplier = Supplier::all();
@@ -104,7 +104,7 @@ class ProductController extends Controller
 
     public function searchProduct(Request $request)
     {
-        $product = Product::with('category')->where('supplier_id', $request->supplier)->where('name', 'LIKE', '%' . $request->product_name . '%')->get();
+        $product = Product::where('supplier_id', $request->supplier)->where('number', 'LIKE', '%' . $request->product_code . '%')->get();
 
         return response()->json(['data' => $product]);
     }
@@ -119,7 +119,10 @@ class ProductController extends Controller
     public function update(Request $request, $idProduct)
     {
         try {
-            Product::where('id', $idProduct)->update([
+
+            $subPro = SubProduct::where('id', $idProduct)->first();
+            // dd($idProduct);
+            Product::where('id', $subPro->product_id)->update([
                 'name' => $request->name,
                 'brand_id' => $request->brand_id,
                 'category_id' => $request->category_id,
@@ -127,11 +130,14 @@ class ProductController extends Controller
                 'size' => $request->size,
                 'seri' => $request->seri,
                 'satuan' => $request->satuan,
-                'stock' => $request->stock,
                 'stock_minimum' => $request->stock_minimum,
+                'store_id' => $request->store_id,
+            ]);
+
+            SubProduct::where('id', $subPro->id)->update([
+                'stock' => $request->stock,
                 'purchase_price' => $request->purchase_price,
                 'selling_price' => $request->selling_price,
-                'store_id' => $request->store_id,
             ]);
 
             FlashData::success_alert('Berhasil merubah data produk');
@@ -145,7 +151,7 @@ class ProductController extends Controller
     public function delete(Request $request)
     {
         try {
-            Product::where('id', $request->idProduct)->delete();
+            SubProduct::where('id', $request->idProduct)->delete();
             FlashData::success_alert('Berhasil menghapus data');
             return redirect()->route('product.index');
         } catch (Throwable $th) {
@@ -155,20 +161,33 @@ class ProductController extends Controller
     }
 
     public function importProduct(Request $request)
-    {
-        try {
-            $request->validate(['file' => 'required|mimes:csv,xls,xlsx']);
+{
+    try {
+        $request->validate(['file' => 'required|mimes:csv,xls,xlsx']);
 
-            $file = $request->file('file');
-            $nama_file = rand() . $file->getClientOriginalName();
-            $file->move('import/product', $nama_file);
-            Excel::import(new ProductImport, public_path('/import/product/' . $nama_file));
+        $file = $request->file('file');
+        $nama_file = rand() . $file->getClientOriginalName();
 
-            FlashData::success_alert('Berhasil melakukan import product');
-            return redirect()->route('product.index');
-        } catch (\Throwable $th) {
-            FlashData::danger_alert($th->getMessage());
-            return redirect()->back();
+        // Gunakan base_path untuk menuju direktori proyek, lalu menuju public_html
+        $destinationPath = base_path('../public_html/import/product');  // Folder tujuan di public_html
+        if (!file_exists($destinationPath)) {
+            mkdir($destinationPath, 0755, true);  // Membuat folder jika belum ada
         }
+
+        // Pindahkan file ke folder public_html
+        $file->move($destinationPath, $nama_file);
+
+        // Setelah file dipindahkan, lakukan impor menggunakan path yang benar
+        $filePath = $destinationPath . '/' . $nama_file;
+        Excel::import(new ProductImport, $filePath);
+
+        FlashData::success_alert('Berhasil melakukan import product');
+        return redirect()->route('product.index');
+    } catch (\Throwable $th) {
+        dd($th); // Untuk debugging error
+        FlashData::danger_alert($th->getMessage());
+        return redirect()->back();
     }
+}
+
 }

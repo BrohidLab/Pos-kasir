@@ -35,7 +35,7 @@
                                 <td>{{ $items->store_name ?? 'Semua Cabang' }}</td>
                                 <td>
                                     @if ($items->role_name !== 'Super Admin')
-                                        <a href="{{ route('brand.edit_brand', $items->id) }}"
+                                        <a href="{{ route('users.edit_user', $items->id) }}"
                                             class="btn btn-sm btn-circle btn-primary" title="Edit Data">
                                             <i class="fa fa-pen"></i>
                                         </a>
@@ -66,8 +66,9 @@
     <script src="{{ asset('./assets/js/demo/datatables-demo.js') }}"></script>
     <script>
         $(document).ready(function() {
-            $('.btnDelete').on('click', function() {
+            $(document).on('click', '.btnDelete', function() {
                 var itemId = $(this).data('item-id');
+
                 Swal.fire({
                     icon: 'question',
                     title: "Apakah anda akan menghapus data ini?",
@@ -76,30 +77,42 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         $.ajax({
-                            url: "{{ route('brand.delete_brand') }}",
-                            type: 'GET',
+                            url: "{{ route('users.user_delete') }}",
+                            type: 'delete',
                             data: {
-                                idBrand: itemId
+                                idUser: itemId,
+                                _token: '{{ csrf_token() }}'
                             },
-                            success: function() {
-                                Swal.fire({
-                                    title: "Deleted!",
-                                    text: "Anda berhasil menghapus data.",
-                                    icon: "success"
-                                });
-                                window.location.reload();
+                            success: function(response) {
+                                if (response.success) {
+                                    Swal.fire({
+                                        title: "Deleted!",
+                                        text: response.message,
+                                        icon: "success"
+                                    });
+                                    window.location.reload();
+                                } else {
+                                    Swal.fire({
+                                        title: "Failed!",
+                                        text: response.message,
+                                        icon: "error"
+                                    });
+                                }
                             },
-                            error: function() {
+                            error: function(err) {
                                 Swal.fire({
                                     title: "Failed!",
-                                    text: "Anda kesalahan saat menghapus data.",
+                                    text: err.responseJSON?.message ||
+                                        "An error occurred.",
                                     icon: "error"
                                 });
+                                console.log(err);
                             }
-                        })
+                        });
                     }
                 });
-            })
+            });
+
         })
     </script>
 @endpush

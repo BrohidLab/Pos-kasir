@@ -122,8 +122,8 @@ class CashierService
         } else {
             SaleInfo::create([
                 'sale_id' => $sale->id,
-                'pay_amount' => $request->nominal,
-                'change' => $request->kembalian
+                'pay_amount' => $sale->grand_total,
+                'change' => 0
             ]);
         }
     }

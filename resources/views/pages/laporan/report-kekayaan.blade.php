@@ -21,7 +21,8 @@
                             <label>Cabang Store</label>
                             <select class="form-control" id="store_id" name="store_id">
                                 @foreach ($store as $items)
-                                    <option value="{{ $items->id }}">{{ $items->name }}</option>
+                                    <option {{ request('store') ? (request('store') === $items->id ? 'selected' : '') : '' }}
+                                        value="{{ $items->id }}">{{ $items->name }}</option>
                                 @endforeach
                             </select>
                         </div>

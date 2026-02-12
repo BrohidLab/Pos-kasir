@@ -54,7 +54,7 @@
                                                     <div class="form-check">
                                                         <input class="form-check-input" type="checkbox"
                                                             value="{{ $items->id }}" name="permission[]"
-                                                            {{ checkPermission($items->id) ? 'checked' : '' }}>
+                                                            {{ checkPermission($items->id, $user->id) ? 'checked' : '' }}>
                                                         <label class="form-check-label">
                                                             {{ $items->name }}
                                                         </label>

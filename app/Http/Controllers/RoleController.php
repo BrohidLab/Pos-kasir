@@ -32,4 +32,37 @@ class RoleController extends Controller
             return redirect()->back();
         }
     }
+
+    public function edit($idRole)
+    {
+        $role = Role::where('id', $idRole)->first();
+        if (!$role) {
+            FlashData::danger_alert('Data role tidak ditemukan');
+            return redirect()->route('roles.index');
+        }
+
+        return view('pages.roles.edit', compact('role'));
+    }
+
+
+    public function prosesEdit(Request $request, $idRole)
+    {
+        try {
+            $role = Role::where('id', $idRole)->first();
+            if (!$role) {
+                FlashData::danger_alert('Data role tidak ditemukan');
+                return redirect()->route('roles.index');
+            }
+
+            Role::where('id', $role->id)->update([
+                'name' => $request->name
+            ]);
+
+            FlashData::success_alert('Berhasil mengubah data peran');
+            return redirect()->route('roles.index');
+        } catch (\Throwable $th) {
+            FlashData::danger_alert($th->getMessage());
+            return redirect()->back();
+        }
+    }
 }

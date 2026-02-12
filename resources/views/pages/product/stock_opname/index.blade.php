@@ -47,7 +47,7 @@
                                 <td>{{ $index + 1 }}</td>
                                 <td>{{ $items->number }}</td>
                                 <td>{{ $items->created_at }}</td>
-                                <td>{{ $items->product->name ?? '-' }}</td>
+                                <td>{{ $items->product->product->name ?? '-' }}</td>
                                 <td>
                                     @if ($items->type === 1)
                                         <span class="text-primary">Penambahan</span>

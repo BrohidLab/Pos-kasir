@@ -71,8 +71,8 @@
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $items->product->name }}</td>
-                                        <td>{{ $items->qty }}</td>
-                                        <td>{{ rupiahFormat($items->price_buy) }}</td>
+                                        <td>{{ $items->stock }}</td>
+                                        <td>{{ rupiahFormat($items->purchase_price) }}</td>
                                         <td>{{ rupiahFormat($items->grand_total) }}</td>
                                     </tr>
                                 @endforeach

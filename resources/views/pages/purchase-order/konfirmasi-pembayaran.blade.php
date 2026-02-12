@@ -30,6 +30,8 @@
                         <p>Jenis Pembayaran : <b>{{ $purchaseOrder->payment_method }}</b></p>
                         @if ($purchaseOrder->payment_method !== 'cash')
                             <p>Jatuh Tempo : <b>{{ $purchaseOrder->due_date }}</b></p>
+                            <p>Sisa Hutang : <b>{{ rupiahFormat($purchaseOrder->remaining) }}</b></p>
+                            <p>Hutang Dibayar : <b>{{ rupiahFormat($purchaseOrder->paid) }}</b></p>
                         @endif
                         <p>Status : <b
                                 class="{{ statusPurchaseOrder($purchaseOrder->status) === 'Lunas' ? 'text-success' : 'text-danger' }}">{{ statusPurchaseOrder($purchaseOrder->status) }}</b>
@@ -87,7 +89,40 @@
                 </div>
             </div>
         </div>
-        @if ($purchaseOrder->status === 1)
+        <div class="col-md-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Histori Pembayaran</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tanggal</th>
+                                    <th>Nominal</th>
+                                    <th>Sumber Dana</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($purchasePaymentHistory as $index => $items)
+                                    <tr>
+                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $items->created_at }}</td>
+                                        <td>{{ rupiahFormat($items->amount) }}</td>
+                                        <td>{{ $items->sumber_dana == 'cashier' ? 'Tunai / Saldo Kasir' : 'Transfer Atm' }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @if ($purchaseOrder->status === '1')
             <div class="col-md-12">
                 <div class="card shadow mb-4">
                     <div class="card-header py-3">
@@ -99,8 +134,8 @@
                             @method('POST')
                             <div class="row">
                                 <div class="col-md-4">
-                                    <label>Total Pembelian</label>
-                                    <input type="text" value="{{ $purchaseOrder->grand_total }}"
+                                    <label>Sisa Hutang</label>
+                                    <input type="text" value="{{ $purchaseOrder->remaining }}"
                                         name="amount_purchase_order" class="form-control" readonly />
                                     <input type="hidden" value="{{ $purchaseOrder->id }}" name="purchase_id"
                                         class="form-control" readonly />

@@ -119,16 +119,25 @@
                         @csrf
                         @method('POST')
                         <div class="form-group">
-                            <label>Customer</label>
-                            <select name="customer_id" id="customer_id" class="form-control">
-                                <option value="" disabled selected></option>
-                                <option value="">Tidak Ada</option>
-                                @foreach ($customer as $item)
-                                    <option value="{{ $item->id }}">
-                                        {{ $item->name }} - {{ $item->phone }} - {{ $item->address }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <label>Nama Customer</label>
+                            <input type="text" class="form-control" id="customer_name" name="customer_name"
+                                autocomplete="off" />
+                            <input type="hidden" class="form-control" name="customer_id" />
+                            <div class="col-md-12" style="position: relative; width: 100%;">
+                                <ul id="customer-list" class="dropdown-menu"
+                                    style="display:none; position: absolute; z-index: 1000;width: 100%;">
+                                    <!-- Pilihan dari AJAX akan ditampilkan di sini -->
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>No Hp Customer</label>
+                            <input type="text" class="form-control" name="customer_phone" id="customer_phone" />
+                        </div>
+
+                        <div class="form-group">
+                            <label>Alamat Customer</label>
+                            <input type="text" class="form-control" name="customer_address" id="customer_address" />
                         </div>
                         <div class="form-group">
                             <label>Methode Pembayaran</label>
@@ -173,18 +182,12 @@
                                     value="{{ $total }}" readonly />
                             </div>
                         @endif
-                        <div class="form-group" id="inp-nominal">
-                            <label>Nominal</label>
-                            <input type="text" class="form-control" id="nominal" name="nominal" required />
-                        </div>
+
                         <div class="form-group" id="inp-due-date">
                             <label>Jatuh Tempo</label>
                             <input type="date" class="form-control" id="due_date" name="due_date" required />
                         </div>
-                        <div class="form-group" id="inp-kembalian">
-                            <label>Kembalian</label>
-                            <input type="text" class="form-control" id="kembalian" name="kembalian" readonly />
-                        </div>
+
                         <hr class="divider" />
                         <div class="text-right">
                             <button type="button" id="proses_transaksi" class="btn btn-sm btn-success"><i
@@ -215,7 +218,7 @@
                 $("#closeModal").on('click', function() {
                     $("#listProduct").modal('hide');
                 });
-                $(".btnSelect").on('click', function() {
+                $(document).on('click', ".btnSelect", function() {
                     var number = $(this).data('item-number');
                     var subProductid = $(this).data('sub-product-id');
                     $("#value-search").val(number);
@@ -287,6 +290,66 @@
                             })
                         }
                     });
+                });
+
+                $("#customer_name").on('keyup', function() {
+                    var customer_name = $(this).val();
+
+                    if (customer_name.length >= 2) { // Cari saat input lebih dari 2 karakter
+                        $.ajax({
+                            url: "{{ route('cashier.customer_search') }}",
+                            type: 'POST',
+                            dataType: 'json',
+                            data: {
+                                customer_name: customer_name,
+                                _token: '{{ csrf_token() }}'
+                            },
+                            success: function(res) {
+                                var customerList = $("#customer-list");
+                                customerList.empty().hide(); // Kosongkan dan sembunyikan dropdown
+
+                                if (res.data.length > 0) {
+                                    // Iterasi data dan buat item dropdown
+                                    res.data.forEach(function(customer) {
+                                        customerList.append(
+                                            '<a class="dropdown-item" href="#" data-id="' +
+                                            customer.id +
+                                            '" data-phone="' + customer.phone +
+                                            '" data-address="' + customer.address +
+                                            '"><li class="fa fa-circle fa-xs mr-2"></li>' +
+                                            customer.name +
+                                            '</a>');
+                                    });
+                                    customerList.show(); // Tampilkan dropdown
+                                }
+                            },
+                            error: function() {
+                                console.log("Error fetching supplier data.");
+                            }
+                        });
+                    } else {
+                        $("#customer-list").empty()
+                            .hide(); // Kosongkan dan sembunyikan dropdown jika input terlalu pendek
+                        $('input[name="customer_id"]').val(''); // Kosongkan supplier_id jika input dihapus
+                        $('input[name="customer_address"]').val(''); // Kosongkan supplier_id jika input dihapus
+                        $('input[name="customer_phone"]').val(''); // Kosongkan supplier_id jika input dihapus
+                    }
+                });
+
+                $(document).on('click', '#customer-list .dropdown-item', function(e) {
+                    e.preventDefault();
+
+                    var selectedCustomerName = $(this).text();
+                    var selectedCustomerId = $(this).data('id');
+                    var selectedCustomerPhone = $(this).data('phone');
+                    var selectedCustomerAddress = $(this).data('address');
+
+                    $('#customer_name').val(selectedCustomerName); // Isi nilai input dengan nama yang dipilih
+                    $('input[name="customer_id"]').val(selectedCustomerId);
+                    $('input[name="customer_phone"]').val(selectedCustomerPhone);
+                    $('input[name="customer_address"]').val(selectedCustomerAddress);
+
+                    $('#customer-list').empty().hide(); // Sembunyikan dropdown setelah memilih
                 });
             })
             $(document).ready(function() {

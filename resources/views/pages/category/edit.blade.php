@@ -31,7 +31,7 @@
                                         <option value="" disabled selected>Pilih Cabang Store</option>
                                         @foreach ($store as $item)
                                             <option value="{{ $item->id }}"
-                                                {{ $category->store->id == $item->id ? 'selected' : '' }}>
+                                                {{ $category->store?->id == $item->id ? 'selected' : '' }}>
                                                 {{ $item->name }}
                                             </option>
                                         @endforeach

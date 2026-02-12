@@ -69,7 +69,7 @@
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
                                             <td>{{ $items->number }}</td>
-                                            <td>{{ $items->supplier->name }}</td>
+                                            <td>{{ $items->supplier->name ?? '-' }}</td>
                                             <td>{{ rupiahFormat($items->grand_total) }}</td>
                                             <td>{{ $items->payment_method }}</td>
                                             <td>{{ $items->due_date ?? '-' }}</td>
@@ -79,7 +79,7 @@
                                             <td>
                                                 <a href="{{ route('purchase.detail_order_pembelian', $items->id) }}"
                                                     class="btn btn-sm btn-primary"><i class="fa fa-eye mr-2"></i>Detail</a>
-                                                @if ($items === '1' || $roleuser === 'Super Admin')
+                                                @if ($items == '1' || $roleuser === 'Super Admin')
                                                     <a href="{{ route('purchase.konfirmasi_pembayaran_order_pembelian', $items->id) }}"
                                                         class="btn btn-sm btn-success"><i
                                                             class="fa fa-money-bill mr-2"></i>Pembayaran</a>

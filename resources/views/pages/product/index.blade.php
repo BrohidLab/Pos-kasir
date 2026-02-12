@@ -61,10 +61,10 @@
                         @foreach ($product as $index => $items)
                             <tr>
                                 <td>{{ $index + 1 }}</td>
-                                <td>{{ $items->product->number }}</td>
-                                <td>{{ $items->product->name }}</td>
-                                <td>{{ $items->product->size }}</td>
-                                <td>{{ $items->product->seri }}</td>
+                                <td>{{ $items->product->number ?? '' }}</td>
+                                <td>{{ $items->product->name ?? '' }}</td>
+                                <td>{{ $items->product->size ?? '' }}</td>
+                                <td>{{ $items->product->seri ?? '' }}</td>
                                 <td>{{ $items->product->brand->name ?? '-' }}</td>
                                 <td>{{ rupiahFormat($items->purchase_price) }}</td>
                                 <td>{{ rupiahFormat($items->selling_price) }}</td>
@@ -101,7 +101,7 @@
     <script src="{{ asset('./assets/js/demo/datatables-demo.js') }}"></script>
     <script>
         $(document).ready(function() {
-            $('.btnDelete').on('click', function() {
+            $(document).on('click', '.btnDelete', function() {
                 var itemId = $(this).data('item-id');
                 Swal.fire({
                     icon: 'question',

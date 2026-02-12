@@ -24,7 +24,7 @@ if (!function_exists('generateUuid')) {
 if (!function_exists('rupiahFormat')) {
     function rupiahFormat($amount): string
     {
-        return 'Rp. ' . number_format($amount, 0, ',', '.');
+        return 'Rp. ' . number_format((int)$amount, 0, ',', '.');
     }
 }
 if (!function_exists('amountFormat')) {
@@ -65,7 +65,7 @@ if (!function_exists('getDataUser')) {
 if (!function_exists('statusPurchaseOrder')) {
     function statusPurchaseOrder($data): string
     {
-        if ($data === 1) {
+        if ($data === '1') {
             return 'Belum lunas';
         } else {
             return 'Lunas';
@@ -94,7 +94,7 @@ if (!function_exists('statusDebt')) {
     {
         $nameStatus = null;
         $typeStatus = (int) $status;
-        if ($typeStatus === 1) {
+        if ($typeStatus === '1') {
             $nameStatus = 'Belum Lunas';
         } else {
             $nameStatus = 'Lunas';
@@ -112,9 +112,9 @@ if (!function_exists('permissionByGroup')) {
 }
 
 if (!function_exists('checkPermission')) {
-    function checkPermission($permissionId)
+    function checkPermission($permissionId, $userId)
     {
-        $data = UserPermission::where('permission_id', $permissionId)->first();
+        $data = UserPermission::where('permission_id', $permissionId)->where('user_id', $userId)->first();
         return $data;
     }
 }

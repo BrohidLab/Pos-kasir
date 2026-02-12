@@ -30,7 +30,7 @@
                                 <td>{{ $index + 1 }}</td>
                                 <td>{{ $items->name }}</td>
                                 <td>
-                                    <a href="{{ route('brand.edit_brand', $items->id) }}"
+                                    <a href="{{ route('roles.edit_roles', $items->id) }}"
                                         class="btn btn-sm btn-circle btn-primary" title="Edit Data">
                                         <i class="fa fa-pen"></i>
                                     </a>

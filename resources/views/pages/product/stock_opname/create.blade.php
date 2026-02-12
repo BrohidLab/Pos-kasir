@@ -26,7 +26,8 @@
                                         <option value="" disabled selected>Cari Product</option>
                                         @foreach ($product as $item)
                                             <option value="{{ $item->id }}">
-                                                {{ $item->name }} {{ $item->size }} {{ $item->brand->name }}
+                                                {{ $item->product?->name ?? '-' }} {{ $item->product?->size ?? '-' }}
+                                                {{ $item->product?->brand?->name ?? '-' }}
                                             </option>
                                         @endforeach
                                     </select>
